@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity 2.0 | Predictive Analytics</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --secondary: #ec4899;
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --grade-a: #10b981;
+            --grade-b: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.15) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Glassmorphism Panel */
+        .panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px -12px rgba(99, 102, 241, 0.2);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        input {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        button {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent);
+            transform: skewX(-20deg);
+            transition: 0.5s;
+        }
+
+        button:hover::after {
+            left: 150%;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 20px -5px var(--primary-glow);
+        }
+
+        /* Results Panel */
+        .results-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .loader {
+            display: none;
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255,255,255,0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .results-content {
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            display: none;
+            width: 100%;
+        }
+
+        .results-content.active {
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .grade-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            font-size: 4rem;
+            font-weight: 700;
+            background: rgba(30, 41, 59, 0.8);
+            border: 4px solid var(--text-muted);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            transition: all 0.5s ease;
+        }
+
+        .grade-circle.grade-A {
+            border-color: var(--grade-a);
+            color: var(--grade-a);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.3), inset 0 0 20px rgba(16, 185, 129, 0.2);
+        }
+
+        .grade-circle.grade-B {
+            border-color: var(--grade-b);
+            color: var(--grade-b);
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.3), inset 0 0 20px rgba(245, 158, 11, 0.2);
+        }
+
+        .metric-card {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .waiting-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            color: var(--text-muted);
+        }
+
+        .pulse-orb {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 70%);
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.8); opacity: 0.5; }
+        }
+
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Antigravity 2.0</h1>
+        <p class="subtitle">Predictive Loom Quality & Fabric Defect Analytics</p>
+    </header>
+
+    <div class="container">
+        <!-- Input Form -->
+        <div class="panel">
+            <h2>Loom Configuration</h2>
+            <form id="predictionForm">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label for="loom_no">Loom Number</label>
+                        <input type="number" id="loom_no" required placeholder="e.g. 640" value="640">
+                    </div>
+                    <div class="input-group">
+                        <label for="historical_stop_rate">Hist. Stop Rate</label>
+                        <input type="number" step="0.01" id="historical_stop_rate" required placeholder="e.g. 1.5" value="1.5">
+                    </div>
+                    <div class="input-group">
+                        <label for="days_since_maintenance">Days Since Maintenance</label>
+                        <input type="number" id="days_since_maintenance" required placeholder="e.g. 45" value="45">
+                    </div>
+                    <div class="input-group">
+                        <label for="yarn_count">Yarn Count (Cast)</label>
+                        <input type="number" step="0.1" id="yarn_count" required placeholder="e.g. 10.0" value="10.0">
+                    </div>
+                    <div class="input-group">
+                        <label for="sizing_stretch_pc">Sizing Stretch (%)</label>
+                        <input type="number" step="0.01" id="sizing_stretch_pc" required placeholder="e.g. 1.2" value="1.2">
+                    </div>
+                    <div class="input-group">
+                        <label for="target_mtr">Target Meters (MTR)</label>
+                        <input type="number" step="0.1" id="target_mtr" required placeholder="e.g. 200" value="200">
+                    </div>
+                    <button type="submit">Run Prediction</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="panel results-panel">
+            <div class="waiting-state" id="waitingState">
+                <div class="pulse-orb"></div>
+                <p>Awaiting configuration data...</p>
+            </div>
+            
+            <div class="loader" id="loader"></div>
+            
+            <div class="results-content" id="resultsContent">
+                <h2 style="justify-content: center; margin-bottom: 1rem;">Forecasted Quality</h2>
+                
+                <div class="grade-circle" id="gradeCircle">
+                    -
+                </div>
+
+                <div class="metric-card">
+                    <span class="metric-label">Total Penalty Points</span>
+                    <span class="metric-value" id="resTotalPoints">0.00</span>
+                </div>
+                
+                <div class="metric-card">
+                    <span class="metric-label">Norm. Score / 100m</span>
+                    <span class="metric-value" id="resNormScore">0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // UI State updates
+            document.getElementById('waitingState').style.display = 'none';
+            document.getElementById('resultsContent').classList.remove('active');
+            document.getElementById('loader').style.display = 'block';
+
+            // Gather Data
+            const payload = {
+                loom_no: document.getElementById('loom_no').value,
+                historical_stop_rate: parseFloat(document.getElementById('historical_stop_rate').value),
+                days_since_maintenance: parseInt(document.getElementById('days_since_maintenance').value),
+                yarn_count: parseFloat(document.getElementById('yarn_count').value),
+                sizing_stretch_pc: parseFloat(document.getElementById('sizing_stretch_pc').value),
+                target_mtr: parseFloat(document.getElementById('target_mtr').value)
+            };
+
+            try {
+                // Determine API URL (handle both local and Vercel routing)
+                // If running locally with Uvicorn, we will hit localhost:8000
+                // If on Vercel, it routes via /api/predict
+                let apiUrl = 'http://localhost:8000/predict';
+                const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:';
+                
+                if (!isLocal) {
+                     apiUrl = '/api/predict'; // production vercel route
+                }
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error('Prediction failed');
+
+                const data = await response.json();
+
+                // Update UI after artificial delay for visual smoothness
+                setTimeout(() => {
+                    document.getElementById('loader').style.display = 'none';
+                    document.getElementById('resultsContent').classList.add('active');
+                    
+                    // Set Values
+                    document.getElementById('resTotalPoints').textContent = data.predicted_total_points.toFixed(2);
+                    document.getElementById('resNormScore').textContent = data.normalized_score_per_100m.toFixed(2);
+                    
+                    const gradeCircle = document.getElementById('gradeCircle');
+                    gradeCircle.textContent = data.predicted_fabric_grade;
+                    
+                    // Reset classes and apply grade specific styling
+                    gradeCircle.className = 'grade-circle';
+                    gradeCircle.classList.add(`grade-${data.predicted_fabric_grade}`);
+
+                }, 800);
+
+            } catch (error) {
+                console.error(error);
+                alert("Error connecting to the Antigravity Engine. Ensure the backend is running.");
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('waitingState').style.display = 'flex';
+            }
+        });
+    </script>
+</body>
+</html>

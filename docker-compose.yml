@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # 1. FastAPI Predictive Backend
+  api:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - ollama
+
+  # 2. Local Explanation Layer (Ollama GPU Container)
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    # GPU Pass-through for your RTX 3090
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  ollama_data:

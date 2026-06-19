@@ -8,8 +8,10 @@ services:
       - "8000:8000"
     environment:
       - OLLAMA_HOST=http://ollama:11434
+    env_file:
+      - .env
     volumes:
-      - ./backend:/app
+      - ./backend:/code
     depends_on:
       - ollama
 
